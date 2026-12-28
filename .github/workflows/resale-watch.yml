@@ -1,0 +1,45 @@
+name: Resale watch
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_notification:
+        description: "Send a test Telegram message instead of checking for resales"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Never run two checks at the same time (avoids push conflicts on the state file).
+concurrency:
+  group: resale-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for new resale tickets
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 check_resales.py ${{ inputs.test_notification && '--test-telegram' || '' }}
+
+      - name: Commit updated state
+        if: ${{ !inputs.test_notification }}
+        run: |
+          git config user.name "resale-watch bot"
+          git config user.email "resale-watch@users.noreply.github.com"
+          # || true: the file may be absent (deleted on purpose to reset alerts)
+          git add state/resales.json || true
+          if ! git diff --staged --quiet; then
+            git commit -m "Update seen resale ids"
+            git pull --rebase
+            git push
+          fi
