@@ -23,13 +23,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      # Pinned to a commit SHA for supply-chain safety (Dependabot proposes bumps).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Check for new resale tickets
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python3 check_resales.py ${{ inputs.test_notification && '--test-telegram' || '' }}
+          TEST_TELEGRAM: ${{ inputs.test_notification }}
+        run: |
+          if [ "$TEST_TELEGRAM" = "true" ]; then
+            python3 check_resales.py --test-telegram
+          else
+            python3 check_resales.py
+          fi
 
       - name: Commit updated state
         if: ${{ !inputs.test_notification }}

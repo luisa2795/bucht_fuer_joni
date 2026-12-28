@@ -105,6 +105,11 @@ Done — the watcher now runs automatically every 5 minutes.
 - **Watch a different event:** set the `EVENT_ID` environment variable in the
   workflow (or edit `check_resales.py`), and update `EVENT_URL`/`API_URL`
   accordingly.
+- **Security (public repo):** the watcher executes whatever is on `main`, and
+  anyone can open PRs on a public repo. Unmerged PR code never runs (the
+  workflow only triggers on schedule/manual runs) — so the one rule that
+  matters: **never merge a PR you didn't write yourself.** Review any diff
+  before merging, even tiny ones.
 
 ## Run locally (optional)
 

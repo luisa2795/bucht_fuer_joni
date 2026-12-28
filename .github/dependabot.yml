@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # Keep the SHA-pinned GitHub Actions current (proposes PRs for new versions).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
